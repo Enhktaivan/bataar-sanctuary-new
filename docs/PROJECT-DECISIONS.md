@@ -143,3 +143,8 @@ Phone (<768px): viewport is `width=device-width, initial-scale=1`; the 1280px mi
 Owner set single-occupancy lodging (meals separate, unchanged at 40,000 / 45,000 / 45,000 per guest): Standard 240,000 MNT (was 280,000), Deluxe 480,000 MNT (was the full 640,000 two-person room charge). Owner chose the lodging-only interpretation over full-board totals. Resulting full-board solo totals per night: Standard 370,000 (was 410,000), Deluxe 610,000 (was 770,000). Shared rates unchanged: Standard 140,000 per person, Deluxe 320,000 per person / 640,000 per room. Family room and tour packages unchanged.
 
 Implementation: a guest alone in a room in an odd-sized group also pays the single-occupancy rate, consistent with the earlier rule (Standard 3 guests 910,000; Deluxe 3 guests 1,510,000 per night with meals). Website estimates, tariff tables in nine languages and room-card text updated. **The payment Worker (hosted booking page, approval and QPay amounts) is not in this repository and was not changed**; until it is updated, the hosted booking estimate can differ from the website. Existing quotes and invoices are unchanged. Not yet published.
+
+
+### 2026-12-13 (later) — Standard single occupancy: per-person rate plus 50%
+
+Owner confirmed in chat (twice, last at 13:42 UTC) that a guest alone in a Standard room pays 210,000 MNT lodging, the 140,000 per-person rate plus 50%. This supersedes the 240,000 figure above. Full-board solo total: 340,000 MNT per night (Standard 3 guests with meals: 880,000). Deluxe single stays 480,000. Website tariff, room-card text and the payment Worker (estimate, rate table, nine-language tariff line, tests) all use 210,000 / 340,000. Not yet published or deployed.
