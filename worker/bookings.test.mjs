@@ -84,7 +84,7 @@ test('parallel and repeated approval links one immutable quote',async t=>{
 
 
 test('room totals use stored tariffs and ignore client amount',async t=>{
- const cases=[['standard',1,780000],['standard',3,1820000],['deluxe',3,2200000],['family',7,2600000]];
+ const cases=[['standard',1,740000],['standard',3,1820000],['deluxe',3,3020000],['family',7,2600000]];
  for(const [room,persons,expected] of cases){const f=fixture(t);const response=await f.request('/booking',{form:{...valid,room,persons:String(persons),amount:'1'}});assert.equal(response.status,303);const pricing=JSON.parse(f.DB.sqlite.prepare('SELECT pricing FROM bookings').get().pricing);assert.equal(pricing.amount,expected);assert.equal(pricing.nights,2);const admin=await (await f.request('/admin/bookings',{auth:true})).json();assert.equal(JSON.parse(admin[0].pricing).amount,expected);}
  const f=fixture(t);assert.equal((await f.request('/booking',{form:{...valid,room:'fake'}})).status,400);
 });
@@ -159,17 +159,17 @@ test('same-day tours are accepted while accommodation still requires a night',as
 test('configured dated USD estimate never changes stored MNT tariff',async t=>{
  const f=fixture(t);f.env.BOOKING_USD_RATE='3595.79';f.env.BOOKING_USD_RATE_DATE='2026-10-02';
  const response=await f.request('/booking',{form:{...valid,lang:'en',currency:'USD',meal_plan:'full_board'}});assert.equal(response.status,303);
- const row=f.DB.sqlite.prepare('SELECT * FROM bookings').get();assert.equal(JSON.parse(row.pricing).amount,1040000);
- const html=await (await f.request(response.headers.get('Location'))).text();assert.match(html,/1 USD = 3,595.79 MNT \(2026-10-02\)/);assert.match(html,/≈ 289.23 USD/);assert.match(html,/final invoice and QPay payment are in MNT/);
+ const row=f.DB.sqlite.prepare('SELECT * FROM bookings').get();assert.equal(JSON.parse(row.pricing).amount,1080000);
+ const html=await (await f.request(response.headers.get('Location'))).text();assert.match(html,/1 USD = 3,595.79 MNT \(2026-10-02\)/);assert.match(html,/≈ 300.35 USD/);assert.match(html,/final invoice and QPay payment are in MNT/);
 });
 
 test('standard room-only lodging handles solo, paired and odd groups without changing full-board',async t=>{
- for(const [persons,expected] of [[1,520000],[2,520000],[3,1040000]]){
+ for(const [persons,expected] of [[1,480000],[2,560000],[3,1040000]]){
   const f=fixture(t);const response=await f.request('/booking',{form:{...valid,room:'standard',persons:String(persons),meal_plan:'room_only',amount:'1'}});assert.equal(response.status,303);
   const row=f.DB.sqlite.prepare('SELECT * FROM bookings').get(),pricing=JSON.parse(row.pricing);assert.equal(pricing.amount,expected);assert.equal(pricing.mealPlan,'room_only');assert.equal(pricing.breakdown.breakfast,0);assert.equal(pricing.breakdown.lunch,0);assert.equal(pricing.breakdown.dinner,0);
   const html=await (await f.request(response.headers.get('Location'))).text();assert.doesNotMatch(html,/байр \+ 3 хоол/);
  }
- for(const [room,persons,expected] of [['standard',1,780000],['standard',2,1040000],['deluxe',1,900000],['deluxe',2,1300000],['family',6,1300000]]){
+ for(const [room,persons,expected] of [['standard',1,740000],['standard',2,1080000],['deluxe',1,1220000],['deluxe',2,1800000],['family',6,1300000]]){
   const f=fixture(t);const response=await f.request('/booking',{form:{...valid,room,persons:String(persons),meal_plan:'full_board'}});assert.equal(response.status,303);assert.equal(JSON.parse(f.DB.sqlite.prepare('SELECT pricing FROM bookings').get().pricing).amount,expected);
  }
  for(const room of ['deluxe','family']){const f=fixture(t);assert.equal((await f.request('/booking',{form:{...valid,room,meal_plan:'room_only'}})).status,303);assert.equal(f.DB.sqlite.prepare('SELECT pricing FROM bookings').get().pricing,null);}
