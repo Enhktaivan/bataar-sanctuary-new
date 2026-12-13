@@ -1,0 +1,12 @@
+{
+  "name": "bataar-sanctuary-payments",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test worker.test.mjs bookings.test.mjs outbox.test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
