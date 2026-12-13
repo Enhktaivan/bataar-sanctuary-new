@@ -3,7 +3,8 @@ import {standardRoomPricing as standard} from './standardRoomPricing';
 export type Room = 'standard' | 'deluxe' | 'family';
 export function deluxeBreakdown(guests: number, nights = 1, meals = true) {
   const rooms = Math.ceil(guests / luxRoomPricing.capacity);
-  const lodging = rooms * luxRoomPricing.accommodationPerRoom * nights;
+  const fullRooms = Math.floor(guests / luxRoomPricing.capacity);
+  const lodging = (fullRooms * luxRoomPricing.accommodationPerRoom + (guests % luxRoomPricing.capacity ? luxRoomPricing.accommodationSingle : 0)) * nights;
   const breakfast = meals ? guests * standard.breakfast * nights : 0;
   const lunch = meals ? guests * standard.lunch * nights : 0;
   const dinner = meals ? guests * standard.dinner * nights : 0;
@@ -11,7 +12,7 @@ export function deluxeBreakdown(guests: number, nights = 1, meals = true) {
 }
 export function roomStayPrice(room: Room, guests: number, nights: number) {
   if (!Number.isInteger(guests) || guests < 1 || guests > 50 || !Number.isInteger(nights) || nights < 1) return null;
-  const day = room === 'standard' ? guests * standard.sharedTotal + (guests % 2 ? standard.accommodationShared : 0)
+  const day = room === 'standard' ? guests * standard.sharedTotal + (guests % 2 ? standard.accommodationSingle - standard.accommodationShared : 0)
     : room === 'deluxe' ? deluxeBreakdown(guests).total
     : Math.ceil(guests / 6) * 650000;
   return day * nights;

@@ -2,6 +2,8 @@
 export const luxRoomPricing = {
   accommodationPerPersonShared: 320000,
   accommodationPerRoom: 640000,
+  // Owner 2026-12-13: one guest alone pays the per-person rate + 50%.
+  accommodationSingle: 480000,
   capacity: 2,
   mealsIncluded: false,
 } as const;
