@@ -35,7 +35,7 @@ async function request(path, body) {
   if(!current())throw new Error('Сесс дууссан. Дахин нэвтэрнэ үү.');
   return data;
 }
-function logout() { clearControl(); sessionVersion++; token=''; get('token').value=''; get('quote').reset(); get('reference').value=''; get('amount').value=''; get('availability').checked=false; get('showTests').checked=false; testBookingIds.clear(); get('rows').replaceChildren(); get('bookings').replaceChildren(); get('inboxAccess')?.remove(); get('adminTools')?.remove(); get('workspace').hidden=true; get('login').hidden=false; message('Системээс гарлаа.'); }
+function logout() { clearControl(); sessionVersion++; token=''; try{localStorage.removeItem('bataar_staff_update_notice')}catch{} get('token').value=''; get('quote').reset(); get('reference').value=''; get('amount').value=''; get('availability').checked=false; get('showTests').checked=false; testBookingIds.clear(); get('rows').replaceChildren(); get('bookings').replaceChildren(); get('inboxAccess')?.remove(); get('adminTools')?.remove(); get('workspace').hidden=true; get('login').hidden=false; message('Системээс гарлаа.'); }
 function showAdminTools() {
   if(!token||get('adminTools'))return;
   const tools=document.createElement('section');tools.id='adminTools';
@@ -177,7 +177,7 @@ async function refreshBookings() {
 }
 async function refresh(){await refreshBookings();await refreshQuotes();}
 get('showTests').onchange=()=>refresh().catch(error=>message(error.message));
-get('login').onsubmit=async event => { event.preventDefault(); if(loginBusy)return;loginBusy=true;const loginButton=get('login').querySelector('button');loginButton.disabled=true;sessionVersion++;token=get('token').value; get('token').value=''; try { await refresh(); get('login').hidden=true; get('workspace').hidden=false; showInboxAccess(); showAdminTools(); showControlAccess(); message('Нэвтэрлээ.'); } catch(error) { logout(); message(error.message); } finally{loginBusy=false;loginButton.disabled=false;} };
+get('login').onsubmit=async event => { event.preventDefault(); if(loginBusy)return;loginBusy=true;const loginButton=get('login').querySelector('button');loginButton.disabled=true;sessionVersion++;token=get('token').value; get('token').value=''; try { await refresh(); get('login').hidden=true; get('workspace').hidden=false; try{localStorage.setItem('bataar_staff_update_notice','1')}catch{} showInboxAccess(); showAdminTools(); showControlAccess(); message('Нэвтэрлээ.'); } catch(error) { logout(); message(error.message); } finally{loginBusy=false;loginButton.disabled=false;} };
 get('logout').onclick=logout;
 get('refresh').onclick=() => refresh().then(() => message('Төлөв шинэчлэгдлээ.')).catch(error => message(error.message));
 get('providerHealth').onclick=async ()=>{get('providerHealth').disabled=true;try {const result=await request('/admin/provider/health');message(result.authenticated?'QPay холболт баталгаажлаа.':'QPay холболт баталгаажаагүй.');}catch(error){message(error.message);}finally{get('providerHealth').disabled=false;}};

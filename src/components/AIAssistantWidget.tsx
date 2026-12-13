@@ -428,8 +428,19 @@ export const AIAssistantWidget: React.FC = () => {
       }]);
       chatInputRef.current?.focus();
     };
+    // Phones use the single booking button, which opens the concierge through this event.
+    const openConcierge = () => {
+      inquiryTriggerRef.current = document.getElementById("bottom-corner-booking-trigger-btn");
+      setShowAppInstall(false);
+      setActiveTab("chat");
+      setIsOpen(true);
+    };
     window.addEventListener("bataar-open-inquiry", openInquiry);
-    return () => window.removeEventListener("bataar-open-inquiry", openInquiry);
+    window.addEventListener("bataar-open-concierge", openConcierge);
+    return () => {
+      window.removeEventListener("bataar-open-inquiry", openInquiry);
+      window.removeEventListener("bataar-open-concierge", openConcierge);
+    };
   }, []);
 
   useEffect(() => {
@@ -546,7 +557,7 @@ export const AIAssistantWidget: React.FC = () => {
   return (
     <>
       {/* Light / Gegeeleg Floating Launcher Button */}
-      <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 pointer-events-auto">
+      <div className="fixed bottom-6 right-6 z-50 hidden md:flex items-center gap-2 pointer-events-auto">
         {!isOpen && (
           <button
             onClick={() => {

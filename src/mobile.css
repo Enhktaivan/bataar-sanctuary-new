@@ -1,0 +1,10 @@
+/* Phone-only layout fixes (below 768px). Nothing here applies to desktop widths. */
+@media (max-width: 767px) {
+  #root h1 { font-size: clamp(1.75rem, 8vw, 2.5rem); line-height: 1.15; overflow-wrap: anywhere; }
+  #root h2 { font-size: clamp(1.5rem, 6.5vw, 2.25rem); line-height: 1.2; overflow-wrap: anywhere; }
+
+  /* Media and fixed-width blocks may not be wider than the screen. */
+  #root img, #root video, #root iframe, #root canvas, #root table,
+  #root [class*="w-["], #root [class*="min-w-["] { max-width: 100%; }
+  #root [class*="min-w-["] { min-width: 0; }
+}
