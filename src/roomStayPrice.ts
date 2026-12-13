@@ -3,8 +3,9 @@ import {standardRoomPricing as standard} from './standardRoomPricing';
 export type Room = 'standard' | 'deluxe' | 'family';
 export function deluxeBreakdown(guests: number, nights = 1, meals = true) {
   const rooms = Math.ceil(guests / luxRoomPricing.capacity);
-  const fullRooms = Math.floor(guests / luxRoomPricing.capacity);
-  const lodging = (fullRooms * luxRoomPricing.accommodationPerRoom + (guests % luxRoomPricing.capacity ? luxRoomPricing.accommodationSingle : 0)) * nights;
+  // Full rooms pay the two-person charge; a guest alone in a room pays the single-occupancy rate.
+  const singles = guests % luxRoomPricing.capacity;
+  const lodging = ((rooms - singles) * luxRoomPricing.accommodationPerRoom + singles * luxRoomPricing.accommodationSingleOccupancy) * nights;
   const breakfast = meals ? guests * standard.breakfast * nights : 0;
   const lunch = meals ? guests * standard.lunch * nights : 0;
   const dinner = meals ? guests * standard.dinner * nights : 0;

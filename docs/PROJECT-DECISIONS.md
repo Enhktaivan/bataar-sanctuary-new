@@ -132,8 +132,19 @@ Owner selected Khan Bank non-cash SELL rates and approved language defaults: MN 
 
 2026-10-21 currency follow-up: Owner emphasizes numeric price conversion for every language switch. Reset manual currency choice on language events. Requested Italian uses EUR despite legacy English content fallback. Deluxe description amounts now also convert instead of leaving only MNT prose. Browser language button sequence DE/KO/JA/ZH/FR/IT/EN/MN verifies EUR/KRW/JPY/CNY/EUR/EUR/GBP/MNT and numeric changes; source review passed.
 
-## 2026-12-13 — Single-occupancy rate: per-person rate plus 50%
+### 2026-12-13 — Source download links removed; phone layout
 
-Owner instruction (Mongolian, 2026-12-13): a guest staying alone was charged double the per-person two-guest rate; change this to a 50% increase, and make the same change in the Facebook page auto-reply.
-Applied to both room types on the website: Standard single accommodation 280,000 -> 210,000 MNT (with three meals 410,000 -> 340,000 MNT); Deluxe single use 640,000 -> 480,000 MNT plus meals (with three meals 770,000 -> 610,000 MNT). This supersedes the 2026-10-21 Deluxe rule that single use pays the full two-person room. Odd-numbered groups: the extra guest in Standard pays 70,000 MNT more than the shared rate; the last Deluxe room with one guest is 480,000 MNT. Two-guest prices and meals unchanged.
-Open: the hosted booking form and quote calculation on the payments Worker are outside this repository and still need the same change. The Facebook auto-reply text lives outside this repository. Not yet published.
+Owner asked to remove the public "Project Source" (zip/tar.gz) and footer admin links, and to make the site usable on phones without changing the desktop view. Footer and install-modal source links were removed; no `bataar_app_source.*` files exist in main, gh-pages or the build output, and the build has no step that creates them. `/admin/` itself is unchanged apart from setting/clearing a non-secret local flag on login/logout. Frontend scan found no hard-coded QPay, OpenAI, Gemini, ElevenLabs, Telegram or Facebook keys, admin passwords or tokens; there are no `VITE_*`/`import.meta.env` uses and the Google Maps key in the bundle is an empty string.
+
+Phone (<768px): viewport is `width=device-width, initial-scale=1`; the 1280px minimum width applies only from 1024px up; headings use `clamp()`; media and fixed-width blocks are capped at the screen width. Quick Services starts closed. The concierge launcher is hidden and the booking button ("BOOK NOW") opens the booking panel, which contains a concierge chat entry; it sits above the bottom navigation, including the safe-area inset. The "new version" notice shows only on devices where an admin has logged in. Desktop screenshots at 1280/1440/1920 match main above the footer except the guest update notice. Publication pending owner approval.
+
+### 2026-12-13 — Single-occupancy room prices
+
+Owner set single-occupancy lodging (meals separate, unchanged at 40,000 / 45,000 / 45,000 per guest): Standard 240,000 MNT (was 280,000), Deluxe 480,000 MNT (was the full 640,000 two-person room charge). Owner chose the lodging-only interpretation over full-board totals. Resulting full-board solo totals per night: Standard 370,000 (was 410,000), Deluxe 610,000 (was 770,000). Shared rates unchanged: Standard 140,000 per person, Deluxe 320,000 per person / 640,000 per room. Family room and tour packages unchanged.
+
+Implementation: a guest alone in a room in an odd-sized group also pays the single-occupancy rate, consistent with the earlier rule (Standard 3 guests 910,000; Deluxe 3 guests 1,510,000 per night with meals). Website estimates, tariff tables in nine languages and room-card text updated. **The payment Worker (hosted booking page, approval and QPay amounts) is not in this repository and was not changed**; until it is updated, the hosted booking estimate can differ from the website. Existing quotes and invoices are unchanged. Not yet published.
+
+
+### 2026-12-13 (later) — Standard single occupancy: per-person rate plus 50%
+
+Owner confirmed in chat (twice, last at 13:42 UTC) that a guest alone in a Standard room pays 210,000 MNT lodging, the 140,000 per-person rate plus 50%. This supersedes the 240,000 figure above. Full-board solo total: 340,000 MNT per night (Standard 3 guests with meals: 880,000). Deluxe single stays 480,000. Website tariff, room-card text and the payment Worker (estimate, rate table, nine-language tariff line, tests) all use 210,000 / 340,000. Not yet published or deployed.

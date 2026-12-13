@@ -428,8 +428,19 @@ export const AIAssistantWidget: React.FC = () => {
       }]);
       chatInputRef.current?.focus();
     };
+    // Phones use the single booking button, which opens the concierge through this event.
+    const openConcierge = () => {
+      inquiryTriggerRef.current = document.getElementById("bottom-corner-booking-trigger-btn");
+      setShowAppInstall(false);
+      setActiveTab("chat");
+      setIsOpen(true);
+    };
     window.addEventListener("bataar-open-inquiry", openInquiry);
-    return () => window.removeEventListener("bataar-open-inquiry", openInquiry);
+    window.addEventListener("bataar-open-concierge", openConcierge);
+    return () => {
+      window.removeEventListener("bataar-open-inquiry", openInquiry);
+      window.removeEventListener("bataar-open-concierge", openConcierge);
+    };
   }, []);
 
   useEffect(() => {
@@ -546,22 +557,21 @@ export const AIAssistantWidget: React.FC = () => {
   return (
     <>
       {/* Light / Gegeeleg Floating Launcher Button */}
-      <div className="fixed bottom-36 right-4 md:bottom-6 md:right-6 z-50 flex items-center gap-2 pointer-events-auto">
+      <div className="fixed bottom-6 right-6 z-50 hidden md:flex items-center gap-2 pointer-events-auto">
         {!isOpen && (
           <button
             onClick={() => {
               setIsOpen(true);
               setShowAppInstall(false);
             }}
-            aria-label={t.launcherBtn}
-            className="group flex items-center gap-3 p-2 sm:px-4.5 sm:py-3 rounded-full bg-white/95 text-stone-900 border border-stone-200/90 shadow-[0_12px_36px_rgba(40,30,20,0.12)] hover:border-amber-500/60 hover:shadow-[0_16px_40px_rgba(217,119,6,0.18)] hover:scale-105 active:scale-95 transition-all duration-300 backdrop-blur-xl cursor-pointer"
+            className="group flex items-center gap-3 px-4.5 py-3 rounded-full bg-white/95 text-stone-900 border border-stone-200/90 shadow-[0_12px_36px_rgba(40,30,20,0.12)] hover:border-amber-500/60 hover:shadow-[0_16px_40px_rgba(217,119,6,0.18)] hover:scale-105 active:scale-95 transition-all duration-300 backdrop-blur-xl cursor-pointer"
           >
             <div className="relative flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-tr from-amber-500 to-amber-300 text-white shadow-sm">
               <Sparkles className="w-4 h-4 fill-white" />
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 absolute -top-0.5 -right-0.5 ring-2 ring-white animate-pulse" />
             </div>
 
-            <div className="hidden sm:flex flex-col text-left">
+            <div className="flex flex-col text-left">
               <span className="text-[11px] font-bold tracking-[0.16em] uppercase text-stone-900 font-['Plus_Jakarta_Sans',sans-serif]">
                 {t.launcherBtn}
               </span>
@@ -570,7 +580,7 @@ export const AIAssistantWidget: React.FC = () => {
               </span>
             </div>
 
-            <span className="hidden sm:inline ml-1 text-[10px] bg-amber-50 text-amber-800 px-2 py-0.5 rounded-full border border-amber-200/60 font-semibold uppercase">
+            <span className="ml-1 text-[10px] bg-amber-50 text-amber-800 px-2 py-0.5 rounded-full border border-amber-200/60 font-semibold uppercase">
               {currentLang.toUpperCase()}
             </span>
           </button>

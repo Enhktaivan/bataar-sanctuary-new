@@ -1,6 +1,7 @@
 import { restoreBookingOrigin } from './bookingNavigation';
 import "./bataar-app.js";
 import "./index.css";
+import "./mobile.css";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { createPortal } from "react-dom";
