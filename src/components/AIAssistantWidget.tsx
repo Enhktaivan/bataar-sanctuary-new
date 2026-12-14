@@ -34,11 +34,34 @@ const CONTACT_COPY: Record<SupportedLang, [string, string, string]> = {
   ko: ["캠프에 전화", "이메일 작성", "Gmail에서 작성"],
   zh: ["致电营地", "撰写邮件", "在 Gmail 中撰写"],
   ja: ["キャンプに電話", "メールを書く", "Gmailで作成"],
-  ru: ["Позвонить на базу", "Написать письмо", "Написать в Gmail"],
+  ru: ["Позвонить на турбазу", "Написать письмо", "Написать в Gmail"],
   de: ["Camp anrufen", "E-Mail schreiben", "In Gmail verfassen"],
   fr: ["Appeler le camp", "Écrire un e-mail", "Rédiger dans Gmail"],
   it: ["Chiama il campo", "Scrivi un’e-mail", "Scrivi in Gmail"],
 };
+
+// The camp's proper name must never be machine-translated: browser auto-translation
+// turns "Өлгий" into "cradle". Wrap every rendered occurrence in translate="no".
+const CAMP_NAME_PATTERN = /(Батаарын Өлгий жуулчны бааз|Батаарын Өлгий|БАТААРЫН ӨЛГИЙ|Motherland of Bataar|MOTHERLAND OF BATAAR)/;
+const protectCampName = (text: string): React.ReactNode =>
+  text.split(CAMP_NAME_PATTERN).map((part, index) => index % 2 ? <span key={index} translate="no" className="notranslate">{part}</span> : part);
+const CAMP_SHORT_NAME: Record<SupportedLang, string> = {
+  mn: "Батаарын Өлгий", ru: "Motherland of Bataar", en: "Motherland of Bataar", ko: "Motherland of Bataar", zh: "Motherland of Bataar",
+  ja: "Motherland of Bataar", de: "Motherland of Bataar", fr: "Motherland of Bataar", it: "Motherland of Bataar",
+};
+const SAFETY_INTRO: Record<SupportedLang, string> = {
+  mn: "Өмнөговь аймгийн Гурвантэс сум, Тост–Тосонбумба, Хэрмэн цавын онгон байгальд аялахад анхаарах зүйлс:",
+  en: "Essential guidelines for your Gobi expedition:",
+  ko: "고비 여행을 위한 필수 안내:",
+  zh: "戈壁之旅基本须知：",
+  ja: "ゴビ旅行の基本的な注意事項：",
+  ru: "Основные советы для поездки по Гоби:",
+  de: "Wichtige Hinweise für Ihre Gobi-Reise:",
+  fr: "Conseils essentiels pour votre voyage dans le Gobi :",
+  it: "Indicazioni essenziali per il viaggio nel Gobi:",
+};
+// The "open the real domain" hint only applies to preview hosts, never to the live site.
+const isPreviewHost = () => typeof location !== "undefined" && !/^(www\.)?bataartravel\.mn$/.test(location.hostname);
 
 interface ChatMessage {
   id: string;
@@ -55,13 +78,13 @@ interface ChatMessage {
 const BASE_I18N = {
   mn: {
     widgetTitle: "БАТААРЫН ӨЛГИЙ ХӨТӨЧ",
-    widgetSubtitle: "Говийн тансаг ресорт & Захиалгын төв",
+    widgetSubtitle: "Говийн жуулчны бааз & захиалга",
     launcherBtn: "ЗАХИАЛГА & AI ХӨТӨЧ",
     launcherSub: "БАТААРЫН ӨЛГИЙ • 24/7",
     tabChat: "AI Чат",
     tabBooking: "Захиалга",
     tabSafety: "Санамж",
-    welcome: `Батаарын өлгийд тавтай морилно уу! / Welcome to Bataar Sanctuary.
+    welcome: `Батаарын Өлгий жуулчны баазад тавтай морилно уу! / Welcome to Motherland of Bataar Tourist Camp.
 
 Автомат лавлах / Automated reference: өрөө, зам, аялал, захиалга. Үнэ болон өрөөний боломжийг сонгосон огноогоор бааз баталгаажуулна.
 
@@ -83,27 +106,27 @@ bataartravel@gmail.com • +976 7201 0099`,
     safetyTitle: "Хэрмэн цав & Говийн аяллын санамж",
     safetyP1: "1. 4x4 Тээвэр: Зөвхөн бүрэн хөтлөгчтэй Land Cruiser зэрэг өндөр тэнхлэгтэй машинтай зорчих.",
     safetyP2: "2. Ус ба нар: 1 хүнд өдөрт 3-4л ундны ус тооцох, нарны хамгаалалт, салхины дулаан хувцастай байх.",
-    safetyP3: "3. Баазын тохь: Starlink интернэт, гүний цэвэр ус, 24/7 цахилгаанаар бүрэн хангагдсан.",
+    safetyP3: "3. Баазын тохь: Starlink интернэт, халуун шүршүүр, нарны цахилгаантай.",
     callDirect: "Шууд залгах",
     campHotline: "Баазын шуурхай утас",
     installApp: "Апп суулгах"
   },
   en: {
-    widgetTitle: "BATAAR SANCTUARY CONCIERGE",
-    widgetSubtitle: "Luxury Desert Retreat & Expedition Desk",
+    widgetTitle: "MOTHERLAND OF BATAAR CONCIERGE",
+    widgetSubtitle: "Gobi Tourist Camp & Reservations",
     launcherBtn: "CONCIERGE & BOOKING",
-    launcherSub: "BATAAR SANCTUARY • 24/7",
+    launcherSub: "MOTHERLAND OF BATAAR • 24/7",
     tabChat: "AI Chat",
     tabBooking: "Reserve",
     tabSafety: "Advisory",
-    welcome: `Батаарын өлгийд тавтай морилно уу! / Welcome to Bataar Sanctuary.
+    welcome: `Батаарын Өлгий жуулчны баазад тавтай морилно уу! / Welcome to Motherland of Bataar Tourist Camp.
 
 Автомат лавлах / Automated reference: өрөө, зам, аялал, захиалга. Үнэ болон өрөөний боломжийг сонгосон огноогоор бааз баталгаажуулна.
 
 bataartravel@gmail.com • +976 7201 0099`,
     chips: ["🏛️ Room Rates", "📍 4x4 Chauffeur Route", "🛰️ Starlink & Solar", "📅 Reserve Stay"],
     inputPlaceholder: "Ask anything in English, Korean, Chinese, Japanese...",
-    bookingTitle: "Lodge Reservation & Availability",
+    bookingTitle: "Room Reservation & Availability",
     bookingDesc: "Your request is immediately delivered to bataartravel@gmail.com and our concierge desk.",
     checkIn: "Check-in Date",
     checkOut: "Check-out Date",
@@ -114,24 +137,24 @@ bataartravel@gmail.com • +976 7201 0099`,
     phone: "Phone / WhatsApp",
     notes: "Special requests (4x4 airport pickup, camel trek, Khermen Tsav expedition...)",
     submitBooking: "Submit Reservation (To bataartravel@gmail.com)",
-    bookingSent: "Your reservation request has been received! Our sanctuary team is contacting you shortly.",
+    bookingSent: "Your reservation request has been received! Our camp team will contact you shortly.",
     safetyTitle: "Gobi & Khermen Tsav Travel Advisory",
-    safetyP1: "1. 4x4 Vehicle: Travel only in high-clearance 4WD vehicles (Toyota Land Cruiser).",
+    safetyP1: "1. 4x4 Vehicle: Travel only in high-clearance 4WD vehicles, such as a Toyota Land Cruiser.",
     safetyP2: "2. Hydration & Sun: Carry 3-4 liters of water per person daily, sun protection, and windproof gear.",
-    safetyP3: "3. Sanctuary Comfort: Starlink broadband, hot showers, and 100% solar green power await your arrival.",
+    safetyP3: "3. Camp Comfort: Starlink internet, hot showers and solar power await your arrival.",
     callDirect: "Call Concierge",
-    campHotline: "Sanctuary Direct Line",
+    campHotline: "Camp Direct Line",
     installApp: "Install App"
   },
   ko: {
-    widgetTitle: "바타르 생츄어리 컨시어지",
-    widgetSubtitle: "고비 사막 럭셔리 에코 리조트 & 예약 센터",
+    widgetTitle: "Motherland of Bataar 컨시어지",
+    widgetSubtitle: "고비 관광 캠프 & 예약",
     launcherBtn: "컨시어지 & 객실 예약",
-    launcherSub: "바타르 생츄어리 • 24/7 AI",
+    launcherSub: "Motherland of Bataar • 24/7 AI",
     tabChat: "AI 챗",
     tabBooking: "객실 예약",
     tabSafety: "여행 수칙",
-    welcome: `Батаарын өлгийд тавтай морилно уу! / Welcome to Bataar Sanctuary.
+    welcome: `Батаарын Өлгий жуулчны баазад тавтай морилно уу! / Welcome to Motherland of Bataar Tourist Camp.
 
 Автомат лавлах / Automated reference: өрөө, зам, аялал, захиалга. Үнэ болон өрөөний боломжийг сонгосон огноогоор бааз баталгаажуулна.
 
@@ -147,26 +170,26 @@ bataartravel@gmail.com • +976 7201 0099`,
     name: "성함 (영문 또는 한글) *",
     email: "이메일 주소 *",
     phone: "연락처 / 카카오톡",
-    notes: "특별 요청 사항 (공항 픽업, 낙타 트레킹, 헤르민 차브 탐사 등)",
+    notes: "특별 요청 사항 (공항 픽업, 낙타 트레킹, 헤르멘 차브 탐사 등)",
     submitBooking: "예약 신청하기 (이메일 실시간 전송)",
     bookingSent: "예약 신청이 접수되었습니다! 담당 매니저가 이메일로 안내해 드립니다.",
-    safetyTitle: "고비 사막 & 헤르민 차브 여행 수칙",
+    safetyTitle: "고비 사막 & 헤르멘 차브 여행 수칙",
     safetyP1: "1. 4x4 필수: 험로 주행을 위해 반드시 토요타 랜드크루저 등 사륜구동 차량을 이용하세요.",
     safetyP2: "2. 식수 및 자외선: 1인당 하루 3~4리터의 식수와 자외선 차단제, 방풍 재킷을 준비하세요.",
-    safetyP3: "3. 리조트 편의: 베이스캠프 전 구역에서 스타링크 위성 인터넷과 온수 샤워가 가능합니다.",
+    safetyP3: "3. 캠프 편의: 스타링크 위성 인터넷, 온수 샤워, 태양광 전력을 이용할 수 있습니다.",
     callDirect: "전화 문의",
-    campHotline: "리조트 직통 전화",
+    campHotline: "캠프 직통 전화",
     installApp: "앱 설치"
   },
   zh: {
-    widgetTitle: "巴塔尔度假圣地 管家服务",
-    widgetSubtitle: "南戈壁高端生态度假村与科考接待中心",
+    widgetTitle: "Motherland of Bataar 旅游营地 管家服务",
+    widgetSubtitle: "南戈壁旅游营地与预订服务",
     launcherBtn: "管家服务与预订",
-    launcherSub: "巴塔尔圣地 • 24小时 AI",
+    launcherSub: "Motherland of Bataar • 24小时 AI",
     tabChat: "AI 咨询",
     tabBooking: "客房预订",
     tabSafety: "行程须知",
-    welcome: `Батаарын өлгийд тавтай морилно уу! / Welcome to Bataar Sanctuary.
+    welcome: `Батаарын Өлгий жуулчны баазад тавтай морилно уу! / Welcome to Motherland of Bataar Tourist Camp.
 
 Автомат лавлах / Automated reference: өрөө, зам, аялал, захиалга. Үнэ болон өрөөний боломжийг сонгосон огноогоор бааз баталгаажуулна.
 
@@ -174,7 +197,7 @@ bataartravel@gmail.com • +976 7201 0099`,
     chips: ["🏛️ 房型价格", "📍 4x4 交通路线", "🛰️ 星链与电力", "📅 立即订房"],
     inputPlaceholder: "输入您的中文咨询，如房型、路程、恐龙考察...",
     bookingTitle: "客房预订与空房查询",
-    bookingDesc: "预订信息将实时发送至度假村管理邮箱 bataartravel@gmail.com。",
+    bookingDesc: "预订信息将实时发送至营地管理邮箱 bataartravel@gmail.com。",
     checkIn: "入住日期",
     checkOut: "退房日期",
     roomType: "选择房型",
@@ -185,23 +208,23 @@ bataartravel@gmail.com • +976 7201 0099`,
     notes: "特别需求 (越野接送、骑骆驼看日落、化石谷向导等)",
     submitBooking: "提交预订申请 (直发邮箱)",
     bookingSent: "您的预订申请已成功提交，工作人员将尽快回复确认！",
-    safetyTitle: "戈壁旅行与赫尔曼察夫安全须知",
-    safetyP1: "1. 越野车型: 严禁普通轿车进入，必须使用高底盘丰田陆地巡洋舰 (Land Cruiser)。",
+    safetyTitle: "戈壁与Khermen Tsav旅行安全须知",
+    safetyP1: "1. 越野车型: 严禁普通轿车进入，必须使用丰田陆地巡洋舰 (Land Cruiser) 等高底盘四驱车。",
     safetyP2: "2. 水与防晒: 每人每天需储备3-4升饮用水，备好防晒霜及防风外套。",
-    safetyP3: "3. 营地保障: 度假村全天候供应热水淋浴、星链卫星WiFi及绿色太阳能电力。",
+    safetyP3: "3. 营地保障: 营地提供热水淋浴、星链卫星WiFi及太阳能电力。",
     callDirect: "拨打客服",
-    campHotline: "度假村直通热线",
+    campHotline: "营地直通热线",
     installApp: "安装应用"
   },
   ja: {
-    widgetTitle: "バタール・サンクチュアリ コンシェルジュ",
-    widgetSubtitle: "ゴビ砂漠ラグジュアリーエコリゾート＆予約デスク",
+    widgetTitle: "Motherland of Bataar コンシェルジュ",
+    widgetSubtitle: "ゴビのツーリストキャンプ＆予約",
     launcherBtn: "宿泊予約＆AI案内",
-    launcherSub: "バタール聖地 • 24/7 AI",
+    launcherSub: "Motherland of Bataar • 24/7 AI",
     tabChat: "AI案内",
     tabBooking: "宿泊予約",
     tabSafety: "旅の注意事項",
-    welcome: `Батаарын өлгийд тавтай морилно уу! / Welcome to Bataar Sanctuary.
+    welcome: `Батаарын Өлгий жуулчны баазад тавтай морилно уу! / Welcome to Motherland of Bataar Tourist Camp.
 
 Автомат лавлах / Automated reference: өрөө, зам, аялал, захиалга. Үнэ болон өрөөний боломжийг сонгосон огноогоор бааз баталгаажуулна.
 
@@ -221,22 +244,22 @@ bataartravel@gmail.com • +976 7201 0099`,
     submitBooking: "予約をリクエストする（メール送信）",
     bookingSent: "予約リクエストを受け付けました。担当者よりメールにてご連絡いたします。",
     safetyTitle: "ゴビ砂漠＆ヘルメン・ツァフ旅行の安全事項",
-    safetyP1: "1. 4WD車両必須: 険しい地形のため、必ずトヨタ・ランドクルーザーをご利用ください。",
+    safetyP1: "1. 4WD車両必須: 険しい地形のため、トヨタ・ランドクルーザーなど車高の高い四輪駆動車を必ずご利用ください。",
     safetyP2: "2. 水分と紫外線: 1日1人3〜4リットルの飲料水、日焼け止め、防風着をご用意ください。",
-    safetyP3: "3. 快適な拠点: キャンプ場内はスターリンクWi-Fi、温水シャワー、太陽光電力が完備されています。",
+    safetyP3: "3. 快適な滞在: キャンプにはスターリンクWi-Fi、温水シャワー、太陽光電力があります。",
     callDirect: "電話で問い合わせ",
-    campHotline: "リゾート直通電話",
+    campHotline: "キャンプ直通電話",
     installApp: "アプリ導入"
   },
   ru: {
-    widgetTitle: "КОНСЬЕРЖ БАТААР САНКТУАРИЙ",
-    widgetSubtitle: "Эко-курорт и база палеонтологических экспедиций в Гоби",
+    widgetTitle: "КОНСЬЕРЖ «MOTHERLAND OF BATAAR»",
+    widgetSubtitle: "Турбаза в Гоби и бронирование",
     launcherBtn: "БРОНЬ & AI КОНСЬЕРЖ",
-    launcherSub: "БАТААРЫН ӨЛГИЙ • 24/7",
+    launcherSub: "MOTHERLAND OF BATAAR • 24/7",
     tabChat: "AI Чат",
     tabBooking: "Бронь",
     tabSafety: "Памятка",
-    welcome: `Батаарын өлгийд тавтай морилно уу! / Welcome to Bataar Sanctuary.
+    welcome: `Батаарын Өлгий жуулчны баазад тавтай морилно уу! / Welcome to Motherland of Bataar Tourist Camp.
 
 Автомат лавлах / Automated reference: өрөө, зам, аялал, захиалга. Үнэ болон өрөөний боломжийг сонгосон огноогоор бааз баталгаажуулна.
 
@@ -258,20 +281,20 @@ bataartravel@gmail.com • +976 7201 0099`,
     safetyTitle: "Памятка для путешествия по Гоби",
     safetyP1: "1. Автомобиль 4х4: Передвижение только на полноприводных внедорожниках с высоким клиренсом.",
     safetyP2: "2. Вода и солнце: Не менее 3-4 литров воды на человека в день, защита от солнца и ветра.",
-    safetyP3: "3. База Батаар: На базе доступен спутниковый интернет Starlink, горячая вода и электричество 24/7.",
+    safetyP3: "3. Удобства турбазы: спутниковый интернет Starlink, горячий душ и солнечная электроэнергия.",
     callDirect: "Позвонить",
-    campHotline: "Горячая линия базы",
+    campHotline: "Горячая линия турбазы",
     installApp: "Установить"
   },
   de: {
-    widgetTitle: "BATAAR SANCTUARY CONCIERGE",
-    widgetSubtitle: "Luxus-Wüstenretreat & Expeditionsbasis",
+    widgetTitle: "MOTHERLAND OF BATAAR CONCIERGE",
+    widgetSubtitle: "Touristencamp in der Gobi & Buchung",
     launcherBtn: "CONCIERGE & BUCHUNG",
-    launcherSub: "BATAAR SANCTUARY • 24/7",
+    launcherSub: "MOTHERLAND OF BATAAR • 24/7",
     tabChat: "AI Chat",
     tabBooking: "Buchen",
     tabSafety: "Hinweise",
-    welcome: `Батаарын өлгийд тавтай морилно уу! / Welcome to Bataar Sanctuary.
+    welcome: `Батаарын Өлгий жуулчны баазад тавтай морилно уу! / Welcome to Motherland of Bataar Tourist Camp.
 
 Автомат лавлах / Automated reference: өрөө, зам, аялал, захиалга. Үнэ болон өрөөний боломжийг сонгосон огноогоор бааз баталгаажуулна.
 
@@ -291,33 +314,33 @@ bataartravel@gmail.com • +976 7201 0099`,
     submitBooking: "Reservierung anfragen",
     bookingSent: "Ihre Anfrage wurde erfolgreich an bataartravel@gmail.com übermittelt!",
     safetyTitle: "Sicherheitshinweise für die Gobi",
-    safetyP1: "1. 4x4 Fahrzeug: Nur geländegängige Allradfahrzeuge nutzen.",
+    safetyP1: "1. 4x4-Fahrzeug: Nur geländegängige Allradfahrzeuge mit hoher Bodenfreiheit nutzen.",
     safetyP2: "2. Wasser & Sonne: Mindestens 3-4 Liter Wasser pro Tag und Sonnenschutz mitführen.",
-    safetyP3: "3. Schutz: Starlink-Internet und heißes Quellwasser stehen im Camp bereit.",
+    safetyP3: "3. Komfort im Camp: Starlink-Internet, warme Duschen und Solarstrom.",
     callDirect: "Anrufen",
     campHotline: "Direktkontakt",
     installApp: "App laden"
   },
   fr: {
-    widgetTitle: "BATAAR SANCTUARY CONCIERGERIE",
-    widgetSubtitle: "Retraite de Luxe & Expéditions dans le Désert de Gobi",
+    widgetTitle: "CONCIERGERIE MOTHERLAND OF BATAAR",
+    widgetSubtitle: "Camp touristique dans le désert de Gobi & réservations",
     launcherBtn: "CONCIERGE & RÉSERVATION",
-    launcherSub: "BATAAR SANCTUARY • 24/7",
+    launcherSub: "MOTHERLAND OF BATAAR • 24/7",
     tabChat: "AI Chat",
     tabBooking: "Réserver",
     tabSafety: "Conseils",
-    welcome: `Батаарын өлгийд тавтай морилно уу! / Welcome to Bataar Sanctuary.
+    welcome: `Батаарын Өлгий жуулчны баазад тавтай морилно уу! / Welcome to Motherland of Bataar Tourist Camp.
 
 Автомат лавлах / Automated reference: өрөө, зам, аялал, захиалга. Үнэ болон өрөөний боломжийг сонгосон огноогоор бааз баталгаажуулна.
 
 bataartravel@gmail.com • +976 7201 0099`,
-    chips: ["🏛️ Tarifs des lodges", "📍 Transfert 4x4", "🛰️ Starlink & Solaire", "📅 Réserver"],
+    chips: ["🏛️ Tarifs des chambres", "📍 Transfert 4x4", "🛰️ Starlink & Solaire", "📅 Réserver"],
     inputPlaceholder: "Posez votre question en français, anglais...",
-    bookingTitle: "Réservation de Lodge",
+    bookingTitle: "Réservation de chambre",
     bookingDesc: "Votre demande est transmise directement à bataartravel@gmail.com.",
     checkIn: "Date d'arrivée",
     checkOut: "Date de départ",
-    roomType: "Catégorie de Lodge",
+    roomType: "Catégorie de chambre",
     guests: "Nombre de voyageurs",
     name: "Nom complet *",
     email: "Adresse e-mail *",
@@ -326,9 +349,9 @@ bataartravel@gmail.com • +976 7201 0099`,
     submitBooking: "Envoyer la réservation",
     bookingSent: "Votre réservation a été transmise à bataartravel@gmail.com !",
     safetyTitle: "Conseils de Sécurité dans le Gobi",
-    safetyP1: "1. Véhicule 4x4 : Uniquement des véhicules tout-terrain Toyota Land Cruiser.",
+    safetyP1: "1. Véhicule 4x4 : uniquement des 4x4 à garde au sol élevée, comme le Toyota Land Cruiser.",
     safetyP2: "2. Hydratation : Prévoir 3 à 4 litres d'eau par jour et par personne.",
-    safetyP3: "3. Équipements : Wi-Fi Starlink et douches chaudes disponibles au camp.",
+    safetyP3: "3. Équipements : Wi-Fi Starlink, douches chaudes et énergie solaire au camp.",
     callDirect: "Appeler",
     campHotline: "Ligne directe du camp",
     installApp: "Installer l'app"
@@ -337,9 +360,9 @@ bataartravel@gmail.com • +976 7201 0099`,
 
 
 const I18N = {...BASE_I18N, it: {...BASE_I18N.en,
- widgetTitle:'GUIDA BATAAR SANCTUARY',widgetSubtitle:'Soggiorni nel Gobi e prenotazioni',launcherBtn:'GUIDA & PRENOTAZIONI',launcherSub:'BATAAR SANCTUARY • 24/7',
+ widgetTitle:'GUIDA MOTHERLAND OF BATAAR',widgetSubtitle:'Soggiorni nel Gobi e prenotazioni',launcherBtn:'GUIDA & PRENOTAZIONI',launcherSub:'MOTHERLAND OF BATAAR • 24/7',
  tabChat:'Chat',tabBooking:'Prenota',tabSafety:'Consigli',chips:['🏛️ Prezzi camere','📍 Percorso 4x4','🛰️ Starlink e solare','📅 Prenota soggiorno'],inputPlaceholder:'Chiedi informazioni in italiano...',bookingTitle:'Prenotazione e disponibilità',
- safetyTitle:'Consigli per il Gobi e Khermen Tsav',safetyP1:'1. Trasporto: utilizzare veicoli 4x4 adatti al terreno.',safetyP2:'2. Acqua e sole: portare 3–4 litri di acqua al giorno per persona, protezione solare e abiti antivento.',safetyP3:'3. Servizi: verificare con il campo internet, docce calde ed energia prima dell’arrivo.',callDirect:'Chiama il campo',campHotline:'Contatto del campo',installApp:'Installa app'}};
+ safetyTitle:'Consigli per il Gobi e Khermen Tsav',safetyP1:'1. Trasporto: utilizzare veicoli 4x4 adatti al terreno.',safetyP2:'2. Acqua e sole: portare 3–4 litri di acqua al giorno per persona, protezione solare e abiti antivento.',safetyP3:'3. Servizi: al campo sono disponibili internet Starlink, docce calde ed energia solare.',callDirect:'Chiama il campo',campHotline:'Contatto del campo',installApp:'Installa app'}};
 
 export const AIAssistantWidget: React.FC = () => {
   const [currentLang, setCurrentLang] = useState<SupportedLang>(() => {
@@ -405,7 +428,7 @@ export const AIAssistantWidget: React.FC = () => {
     phone: "",
     arrivalDate: "",
     departureDate: "",
-    roomType: "Deluxe Wooden Lodge",
+    roomType: "Deluxe Room",
     guests: 2,
     notes: ""
   });
@@ -557,7 +580,7 @@ export const AIAssistantWidget: React.FC = () => {
   return (
     <>
       {/* Light / Gegeeleg Floating Launcher Button */}
-      <div className="fixed bottom-6 right-6 z-50 hidden md:flex items-center gap-2 pointer-events-auto">
+      <div lang={currentLang} className="fixed bottom-6 right-6 z-50 hidden md:flex items-center gap-2 pointer-events-auto">
         {!isOpen && (
           <button
             onClick={() => {
@@ -576,7 +599,7 @@ export const AIAssistantWidget: React.FC = () => {
                 {t.launcherBtn}
               </span>
               <span className="text-[9px] text-stone-500 tracking-wider uppercase font-medium">
-                {t.launcherSub}
+                {protectCampName(t.launcherSub)}
               </span>
             </div>
 
@@ -589,7 +612,7 @@ export const AIAssistantWidget: React.FC = () => {
 
       {/* Light / Gegeeleg Modal Window */}
       {isOpen && (
-        <div className="fixed bottom-6 right-4 sm:right-6 z-50 w-[95vw] sm:w-[490px] h-[670px] max-h-[88vh] bg-[#FAF9F6]/98 border border-stone-200/90 rounded-3xl shadow-[0_25px_65px_rgba(0,0,0,0.16)] flex flex-col overflow-hidden backdrop-blur-2xl animate-in fade-in slide-in-from-bottom-5 duration-300 text-stone-900 font-['Plus_Jakarta_Sans',sans-serif]">
+        <div lang={currentLang} className="fixed bottom-6 right-4 sm:right-6 z-50 w-[95vw] sm:w-[490px] h-[670px] max-h-[88vh] bg-[#FAF9F6]/98 border border-stone-200/90 rounded-3xl shadow-[0_25px_65px_rgba(0,0,0,0.16)] flex flex-col overflow-hidden backdrop-blur-2xl animate-in fade-in slide-in-from-bottom-5 duration-300 text-stone-900 font-['Plus_Jakarta_Sans',sans-serif]">
           
           {/* Header Bar */}
           <div className="px-5 py-3.5 bg-[#F5EFEB]/90 border-b border-stone-200/80 flex items-center justify-between">
@@ -600,7 +623,7 @@ export const AIAssistantWidget: React.FC = () => {
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="font-['Cormorant_Garamond',serif] font-bold text-stone-900 text-base tracking-wide">
-                    {t.widgetTitle}
+                    {protectCampName(t.widgetTitle)}
                   </h3>
                   <span className="text-[8.5px] bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded-full font-mono uppercase font-bold">
                     Online
@@ -705,7 +728,7 @@ export const AIAssistantWidget: React.FC = () => {
 
           {/* PWA App Install Panel */}
           {showAppInstall && (
-            <div className="flex-1 p-4 sm:p-5 overflow-y-auto bg-[#FAF9F6] text-xs space-y-3.5">
+            <div lang="mn" className="flex-1 p-4 sm:p-5 overflow-y-auto bg-[#FAF9F6] text-xs space-y-3.5">
               <div className="flex items-center justify-between border-b border-stone-200 pb-2">
                 <h4 className="font-bold text-stone-900 text-sm flex items-center gap-2 font-['Cormorant_Garamond',serif]">
                   <Smartphone className="w-4 h-4 text-amber-600" /> Bataar Travel Гар утасны Аппликейшн
@@ -725,7 +748,7 @@ export const AIAssistantWidget: React.FC = () => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="font-['Cormorant_Garamond',serif] font-bold text-stone-900 text-base leading-snug truncate">
-                    Батаарын Өлгий | Bataar Travel
+                    <span translate="no" className="notranslate">Батаарын Өлгий</span> | Bataar Travel
                   </div>
                   <div className="text-[10.5px] text-stone-500 truncate">
                     bataartravel.mn • Албан ёсны гар утасны хувилбар (PWA)
@@ -901,8 +924,8 @@ export const AIAssistantWidget: React.FC = () => {
                     </span>
                   </div>
 
-                  {/* Direct domain alert */}
-                  <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-stone-800 space-y-1.5">
+                  {/* Direct domain alert: preview hosts only */}
+                  {isPreviewHost() && <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-stone-800 space-y-1.5">
                     <div className="flex items-center gap-1.5 font-bold text-amber-900 text-xs">
                       <span>💡 Чухал санамж:</span>
                     </div>
@@ -917,7 +940,7 @@ export const AIAssistantWidget: React.FC = () => {
                     >
                       <ExternalLink className="w-3.5 h-3.5" /> bataartravel.mn сайтыг шинэ цонхоор нээх ↗
                     </a>
-                  </div>
+                  </div>}
 
                   {/* Microsoft Edge Instructions */}
                   <div className="space-y-2 text-[11.5px] text-stone-700">
@@ -1026,7 +1049,7 @@ export const AIAssistantWidget: React.FC = () => {
                           : "bg-white border border-stone-200/90 text-stone-900 rounded-tl-xs whitespace-pre-line"
                       }`}
                     >
-                      {m.text}
+                      {m.sender === "user" ? m.text : protectCampName(m.text)}
                     </div>
 
                     <div className="flex items-center gap-2 mt-1 px-1">
@@ -1140,7 +1163,7 @@ export const AIAssistantWidget: React.FC = () => {
                   <span className="font-['Cormorant_Garamond',serif] text-base">{t.safetyTitle}</span>
                 </div>
                 <p className="text-stone-600 text-[11px] leading-relaxed">
-                  {currentLang === "mn" ? "Өмнөговь аймгийн Гурвантэс сум, Тост тосон бумба, Хэрмэн цавын онгон байгальд аялахад анхаарах зүйлс:" : "Essential guidelines for your Gobi expedition:"}
+                  {SAFETY_INTRO[currentLang]}
                 </p>
               </div>
 
@@ -1185,7 +1208,7 @@ export const AIAssistantWidget: React.FC = () => {
           <div className="px-4 py-2 bg-[#F5EFEB] border-t border-stone-200 flex items-center justify-between text-[10px] text-stone-500 font-medium">
             <div className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              <span>Bataar Sanctuary • Concierge Desk</span>
+              <span>{protectCampName(CAMP_SHORT_NAME[currentLang])} • Concierge Desk</span>
             </div>
             <span className="font-mono text-stone-600 uppercase font-semibold">Active: {currentLang}</span>
           </div>
