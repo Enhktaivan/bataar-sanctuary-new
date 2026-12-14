@@ -37,9 +37,9 @@ export default defineConfig(() => {
         includeAssets: ['favicon.png', 'apple-touch-icon.png', 'og-image.jpg'],
         manifest: {
           id: '/',
-          name: 'Батаарын Өлгий | Bataar Travel',
+          name: 'Батаарын Өлгий жуулчны бааз | Bataar Travel',
           short_name: 'BataarTravel',
-          description: 'Монголын үлэг гүрвэлийн өлгий нутаг, Тарбозавр Батаар палео-аялал жуулчлалын нэгдсэн систем',
+          description: 'Батаарын Өлгий жуулчны бааз — Өмнөговь, Гурвантэс. Монголын үлэг гүрвэлийн өлгий нутаг, Тарбозавр батаарын олон улсын палеонтологийн өв, палео аялал жуулчлал.',
           theme_color: '#0c0a09',
           background_color: '#0c0a09',
           display: 'standalone',

@@ -28,13 +28,26 @@ function manage() {
   mountAdminUi({get(_path,handler){handler({}, {set(headers){this.headers=headers;return this;},type(){return this;},send(html){response=new Response(html,{headers:{...security,...this.headers,'Content-Type':'text/html; charset=utf-8'}});}});}});
   return response;
 }
-function paymentPage(quote) {
+// The hosted booking page links here with ?lang=; render the same language.
+const paymentCopy={
+ mn:['Батаарын Өлгий','төлбөр','Захиалга','Бааз захиалгыг баталсан. Төлбөрийн нэхэмжлэх бэлдэж байна.','Нэхэмжлэх бэлдэж байна.','Баазтай холбогдож нэхэмжлэхээ шалгуулна уу.','Төлбөр хүлээж байна.','Төлбөр баталгаажсан.','Банк / төлбөрийн апп сонгох','Төлөв шинэчлэх','Банкны апп'],
+ en:['Bataaryn Ölgii','payment','Booking','The camp has approved your booking. The payment invoice is being prepared.','The invoice is being prepared.','Please contact the camp to have your invoice checked.','Awaiting payment.','Payment confirmed.','Choose a bank / payment app','Refresh status','Bank app'],
+ ko:['Bataaryn Ölgii','결제','예약','캠프가 예약을 승인했습니다. 결제 청구서를 준비하고 있습니다.','청구서를 준비하고 있습니다.','캠프에 연락하여 청구서 확인을 요청해 주세요.','결제를 기다리고 있습니다.','결제가 확인되었습니다.','은행 / 결제 앱 선택','상태 새로고침','은행 앱'],
+ zh:['Bataaryn Ölgii','付款','预订','营地已批准您的预订，正在准备付款账单。','正在准备账单。','请联系营地核对您的账单。','等待付款。','付款已确认。','选择银行 / 付款应用','刷新状态','银行应用'],
+ ja:['Bataaryn Ölgii','お支払い','予約','キャンプがご予約を承認しました。お支払い請求書を準備しています。','請求書を準備しています。','請求書の確認についてキャンプへお問い合わせください。','お支払いをお待ちしています。','お支払いが確認されました。','銀行・決済アプリを選択','状況を更新','銀行アプリ'],
+ ru:['Батаарын Өлгий','оплата','Бронирование','База подтвердила бронирование. Счёт на оплату готовится.','Счёт готовится.','Свяжитесь с базой, чтобы проверить счёт.','Ожидается оплата.','Оплата подтверждена.','Выбрать банк / платёжное приложение','Обновить статус','Банковское приложение'],
+ de:['Bataaryn Ölgii','Zahlung','Buchung','Das Camp hat Ihre Buchung bestätigt. Die Zahlungsrechnung wird erstellt.','Die Rechnung wird erstellt.','Bitte kontaktieren Sie das Camp, um Ihre Rechnung prüfen zu lassen.','Zahlung ausstehend.','Zahlung bestätigt.','Bank / Zahlungs-App wählen','Status aktualisieren','Bank-App'],
+ fr:['Bataaryn Ölgii','paiement','Réservation','Le camp a approuvé votre réservation. La facture est en préparation.','La facture est en préparation.','Contactez le camp pour faire vérifier votre facture.','En attente de paiement.','Paiement confirmé.','Choisir une banque / application de paiement','Actualiser le statut','Application bancaire'],
+ it:['Bataaryn Ölgii','pagamento','Prenotazione','Il campo ha approvato la prenotazione. La fattura di pagamento è in preparazione.','La fattura è in preparazione.','Contatta il campo per far verificare la fattura.','In attesa di pagamento.','Pagamento confermato.','Scegli una banca / app di pagamento','Aggiorna stato','App bancaria'],
+};
+function paymentPage(quote,requestedLang) {
+  const lang=Object.hasOwn(paymentCopy,requestedLang)?requestedLang:'mn',c=paymentCopy[lang],suffix=lang==='mn'&&requestedLang!=='mn'?'':'?lang='+lang;
   const invoice=quote.invoice?JSON.parse(quote.invoice):null;
   const qr=typeof invoice?.qr_image==='string'&&/^[A-Za-z0-9+/=\r\n]+$/.test(invoice.qr_image)?`<img width="240" alt="QPay QR" src="data:image/png;base64,${invoice.qr_image}">`:'';
   const links=(Array.isArray(invoice?.urls)?invoice.urls:[]).filter(item=>item&&typeof item.link==='string'&&/^[a-z][a-z0-9+.-]*:\/\//i.test(item.link)&&!/^(javascript|data|file):/i.test(item.link))
-    .map(item=>`<p><a rel="noreferrer noopener" href="${escape(item.link)}">${escape(item.description||item.name||'Банкны апп')}</a></p>`).join('');
-  const status={approved:'Бааз захиалгыг баталсан. Төлбөрийн нэхэмжлэх бэлдэж байна.',creating:'Нэхэмжлэх бэлдэж байна.',needs_review:'Баазтай холбогдож нэхэмжлэхээ шалгуулна уу.',awaiting_payment:'Төлбөр хүлээж байна.',paid:'Төлбөр баталгаажсан.'}[quote.status]||quote.status;
-  return new Response(`<!doctype html><html lang="mn"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Батаарын өлгий — төлбөр</title><style>body{font:18px system-ui;max-width:560px;margin:40px auto;padding:20px}a{color:#075985}img{display:block}</style><h1>Батаарын өлгий</h1><p>Захиалга: ${escape(quote.reference)}</p><h2>${quote.amount.toLocaleString('en-US')} ₮</h2><p>${escape(status)}</p>${quote.status==='awaiting_payment'?qr+'<details><summary>Банк / төлбөрийн апп сонгох</summary>'+links+'</details>':''}<p><a href="/pay/${escape(quote.token)}">Төлөв шинэчлэх</a></p></html>`,{headers:{...security,'Content-Type':'text/html; charset=utf-8'}});
+    .map(item=>`<p><a rel="noreferrer noopener" href="${escape(item.link)}">${escape(item.description||item.name||c[10])}</a></p>`).join('');
+  const status={approved:c[3],creating:c[4],needs_review:c[5],awaiting_payment:c[6],paid:c[7]}[quote.status]||quote.status;
+  return new Response(`<!doctype html><html lang="${lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escape(c[0])} — ${escape(c[1])}</title><style>body{font:18px system-ui;max-width:560px;margin:40px auto;padding:20px}a{color:#075985}img{display:block}</style><h1 translate="no">${escape(c[0])}</h1><p>${escape(c[2])}: ${escape(quote.reference)}</p><h2>${quote.amount.toLocaleString('en-US')} ₮</h2><p>${escape(status)}</p>${quote.status==='awaiting_payment'?qr+'<details><summary>'+escape(c[8])+'</summary>'+links+'</details>':''}<p><a href="/pay/${escape(quote.token)}${suffix}">${escape(c[9])}</a></p></html>`,{headers:{...security,'Content-Type':'text/html; charset=utf-8'}});
 }
 function createInternalHandler({provider,notificationFetcher}={}) {
   return async function handle(request,env,ctx) {
@@ -108,7 +121,7 @@ function createInternalHandler({provider,notificationFetcher}={}) {
       if(payment&&method==='GET') {
         const quote=await db.prepare('SELECT * FROM quotes WHERE token=?').bind(payment[1]).first();
         if(!quote)return json({error:'Not found'},404);
-        return payment[2]?json({amount:quote.amount,status:quote.status}):paymentPage(quote);
+        return payment[2]?json({amount:quote.amount,status:quote.status}):paymentPage(quote,url.searchParams.get('lang'));
       }
       return json({error:'Not found'},404);
     } catch(error) {

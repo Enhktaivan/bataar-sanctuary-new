@@ -148,3 +148,11 @@ Implementation: a guest alone in a room in an odd-sized group also pays the sing
 ### 2026-12-13 (later) — Standard single occupancy: per-person rate plus 50%
 
 Owner confirmed in chat (twice, last at 13:42 UTC) that a guest alone in a Standard room pays 210,000 MNT lodging, the 140,000 per-person rate plus 50%. This supersedes the 240,000 figure above. Full-board solo total: 340,000 MNT per night (Standard 3 guests with meals: 880,000). Deluxe single stays 480,000. Website tariff, room-card text and the payment Worker (estimate, rate table, nine-language tariff line, tests) all use 210,000 / 340,000. Not yet published or deployed.
+
+### 2026-12-14 — Wording audit in nine languages, one camp name
+
+Owner asked for a strict wording and system check in every language and one name for the camp: "Батаарын Өлгий жуулчны бааз" (short "Батаарын Өлгий"). Foreign languages use the Latin form "Bataaryn Ölgii" (en "Bataaryn Ölgii Tourist Camp", de "Touristencamp Bataaryn Ölgii", fr "camp touristique Bataaryn Ölgii", it "campo turistico Bataaryn Ölgii", ru "турбаза «Батаарын Өлгий»", ja/zh/ko "Bataaryn Ölgii ツーリストキャンプ / 旅游营地 / 관광 캠프"). All "Cradle of Bataar"-style translations and "Bataar Sanctuary" used as the camp's name are gone. "Bataar Travel" stays as the company name.
+
+Other changes: about 740 dictionary fixes (wrong facts, invented luxury claims and wrong room names in de/fr/ru/ko, another camp's name "Annandale Gobi", untranslated price lines, inconsistent place names); 368 hard-coded Mongolian or English-only UI strings now follow the chosen language; `<html lang>` follows the shown language and the camp name is marked `translate="no"`, because browser auto-translation turned "Өлгий" into "cradle"; the hosted booking page estimate (Worker) used old prices and now matches the charged prices; share text pointed to a development preview address and now uses https://bataartravel.mn. Prices are unchanged. Not yet published; the Worker changes need a Worker redeploy.
+
+Open for the owner: the "Luxury Ger & Residence Collection" villas ($450 / $590 / $750 vs ₮1.2M / 1.65M / 2.1M) are not among the confirmed room types; the camera-trap and weather panels are presented as live data.

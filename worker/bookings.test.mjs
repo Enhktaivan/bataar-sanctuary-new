@@ -183,11 +183,12 @@ test('nonce-protected live estimate handles changed fields and authoritative ser
  const field=value=>({value,label:{hidden:false},closest(){return this.label;}}),fields={service:field('room'),room:field('standard'),tour:field(''),persons:field('1'),arrival:field('2026-11-01'),departure:field('2026-11-03'),meal_plan:field('full_board'),currency:field('MNT')};
  const live={},fallback={},rates={},listeners={};const form={elements:{namedItem:name=>fields[name]},addEventListener(name,callback){listeners[name]=callback;}};
  vm.runInNewContext(script[2],{document:{querySelector:()=>form,getElementById:id=>id==='live-estimate'?live:id==='standard-rates'?rates:fallback}});
- assert.equal(fallback.hidden,true);assert.match(live.textContent,/780,000 ₮/);assert.equal(fields.tour.label.hidden,true);
- fields.meal_plan.value='room_only';listeners.change();assert.match(live.textContent,/520,000 ₮/);assert.doesNotMatch(live.textContent,/3 meals/);
- fields.currency.value='USD';listeners.input();assert.match(live.textContent,/144.61 USD/);assert.match(live.textContent,/2026-10-02/);
+ assert.equal(fallback.hidden,true);assert.match(live.textContent,/680,000 ₮/);assert.equal(fields.tour.label.hidden,true);
+ fields.meal_plan.value='room_only';listeners.change();assert.match(live.textContent,/420,000 ₮/);assert.doesNotMatch(live.textContent,/3 meals/);
+ fields.currency.value='USD';listeners.input();assert.match(live.textContent,/116.80 USD/);assert.match(live.textContent,/2026-10-02/);
  fields.room.value='deluxe';listeners.change();assert.match(live.textContent,/separate camp quote/);
- fields.service.value='tour';listeners.change();assert.equal(fields.room.label.hidden,true);assert.equal(fields.tour.label.hidden,false);assert.equal(rates.hidden,true);assert.equal(fields.persons.max,'100');assert.doesNotMatch(live.textContent,/520,000/);
+ fields.meal_plan.value='full_board';listeners.change();assert.match(live.textContent,/1,220,000 ₮/);
+ fields.service.value='tour';listeners.change();assert.equal(fields.room.label.hidden,true);assert.equal(fields.tour.label.hidden,false);assert.equal(rates.hidden,true);assert.equal(fields.persons.max,'100');assert.doesNotMatch(live.textContent,/1,220,000/);
  fields.service.value='room';fields.room.value='standard';fields.departure.value=fields.arrival.value;listeners.change();assert.match(live.textContent,/Submit your details/);assert.equal(rates.hidden,false);assert.equal(fields.persons.max,'50');
 });
 

@@ -7,10 +7,29 @@ import ReactDOM from "react-dom/client";
 import { createPortal } from "react-dom";
 import { AIAssistantWidget } from "./components/AIAssistantWidget";
 import { LiveUpdateManager } from "./components/LiveUpdateManager";
+import bookingPolicy from "./bookingPolicy.json";
+
+// The bundled site renders these languages; Italian main content falls back to English.
+const MAIN_CONTENT_LANGS = ["mn", "en", "ko", "zh", "ja", "ru", "de", "fr"];
+const storedLanguage = () => { try { return localStorage.getItem("bataar_lang"); } catch { return null; } };
+// Keep <html lang> equal to the language actually shown. A wrong value (it was always "mn")
+// makes browsers offer auto-translation, which turns the camp name "Өлгий" into "cradle".
+const syncDocumentLanguage = (lang: string | null) => {
+  document.documentElement.lang = !lang ? "mn" : MAIN_CONTENT_LANGS.includes(lang) ? lang : "en";
+};
+syncDocumentLanguage(storedLanguage());
+window.addEventListener("bataar-language-change", ((event: CustomEvent<{lang?: string}>) => syncDocumentLanguage(event.detail?.lang ?? storedLanguage())) as EventListener);
 
 // The existing site is bundled separately; attach this entry to its contact column.
 const FooterTermsLink = () => {
   const [target, setTarget] = React.useState<HTMLElement | null>(null);
+  const [lang, setLang] = React.useState(() => storedLanguage() || "mn");
+  React.useEffect(() => {
+    const update = (event: Event) => setLang((event as CustomEvent<{lang?: string}>).detail?.lang || storedLanguage() || "mn");
+    window.addEventListener("bataar-language-change", update);
+    return () => window.removeEventListener("bataar-language-change", update);
+  }, []);
+  const policyLang = (Object.hasOwn(bookingPolicy, lang) ? lang : "en") as keyof typeof bookingPolicy;
   React.useEffect(() => {
     let mount: HTMLDivElement | null = null;
     const attach = () => {
@@ -34,7 +53,7 @@ const FooterTermsLink = () => {
     return () => { observer.disconnect(); mount?.remove(); };
   }, []);
   return target ? createPortal(
-    <div className="space-y-3"><a href="/booking-terms.html" className="block underline text-sm">Захиалгын нөхцөл · Booking terms</a></div>, target) : null;
+    <div className="space-y-3"><a href={"/booking-terms.html?lang=" + policyLang} className="block underline text-sm">{bookingPolicy[policyLang][0]}</a></div>, target) : null;
 };
 
 // Mount AI Concierge and Real-time Live Update Manager

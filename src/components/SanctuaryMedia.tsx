@@ -33,7 +33,7 @@ export function SanctuaryMedia({currentLang='mn',runtime}:{currentLang?:string;r
         </div>
         <div className="sanctuary-film-details">
           <h4>{mn ? 'Ирвэс ба тэмээ' : 'Snow leopard and camel'}</h4>
-          <p>{mn ? 'Эх сурвалж: National Park Academy · Тост, Тосон бумбын хамгаалалтын захиргаа' : 'Source: National Park Academy · Tost Toson Bumba protected area administration'}</p>
+          <p>{mn ? 'Эх сурвалж: National Park Academy · Тост, Тосон бумбын хамгаалалтын захиргаа' : 'Source: National Park Academy · Tost–Toson Bumba protected area administration'}</p>
         </div>
       </article>
     </div>
